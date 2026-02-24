@@ -1,0 +1,58 @@
+﻿@model IEnumerable<s.Models.Dish>
+
+<h2>Меню кухни</h2>
+
+<!-- Форма поиска и фильтрации -->
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row">
+        <div class="col-md-4">
+            <input type="text" name="searchString" class="form-control" placeholder="Поиск по названию..." />
+        </div>
+        <div class="col-md-3">
+            <select name="categoryId" class="form-control" asp-items="ViewBag.Categories">
+                <option value="">Все категории</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary">Найти</button>
+        </div>
+        <div class="col-md-3 text-end">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-success">Добавить блюдо</a>
+            }
+        </div>
+    </div>
+</form>
+
+<!-- Ссылки для сортировки -->
+<div class="mb-3">
+    Сортировать по:
+    <a asp-action="Index" asp-route-sortOrder="@ViewBag.NameSortParm">Имени</a> |
+    <a asp-action="Index" asp-route-sortOrder="@ViewBag.PriceSortParm">Цене</a>
+</div>
+
+<!-- Отображение блюд (Пункт: Выбор по фото и описанию) -->
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="@item.ImagePath" class="card-img-top" alt="Фото блюда" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">@item.Name</h5>
+                    <p class="card-text text-muted">@item.Category?.Name</p>
+                    <p class="card-text">@item.Description</p>
+                    <h6 class="text-danger">@item.Price.ToString("C")</h6>
+                </div>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="card-footer">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Ред.</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Удал.</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
